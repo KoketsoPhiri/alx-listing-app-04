@@ -1,29 +1,86 @@
-import BookingForm from "@/components/booking/BookingForm";
-import OrderSummary from "@/components/booking/OrderSummary";
-import CancellationPolicy from "@/components/booking/CancellationPolicy";
+// pages/booking/index.tsx
 
-export default function BookingPage() {
-  const bookingDetails = {
-    propertyName: "Villa Arrecife Beach House",
-    propertyImage: "https://example.com/property.jpg", // A placeholder image URL
-    price: 7500,
-    bookingFee: 65,
-    totalNights: 3,
-    startDate: "24 August 2024",
+import axios from "axios";
+import { useState } from "react";
+
+export default function BookingForm() {
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneNumber: "",
+    cardNumber: "",
+    expirationDate: "",
+    cvv: "",
+    billingAddress: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Make a POST request to the /api/bookings endpoint
+      const response = await axios.post("/api/bookings", formData);
+      console.log("Booking successful:", response.data);
+      alert("Booking confirmed!");
+    } catch (err) {
+      console.error("Error submitting booking:", err);
+      setError("Failed to submit booking. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prevData => ({
+      ...prevData,
+      [name]: value,
+    }));
   };
 
   return (
-    <div className="container mx-auto p-6 lg:p-10">
-      <h1 className="text-3xl font-bold mb-8">Confirm and pay</h1>
-      <div className="lg:grid lg:grid-cols-2 lg:gap-10">
-        <div className="space-y-8">
-          <BookingForm />
-          <CancellationPolicy />
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold mb-4">Confirm Your Booking</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Example form fields with onChange handlers */}
+        <div>
+          <label className="block">First Name</label>
+          <input
+            type="text"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChange}
+            required
+            className="w-full p-2 border rounded"
+          />
         </div>
-        <div className="mt-8 lg:mt-0">
-          <OrderSummary bookingDetails={bookingDetails} />
+        <div>
+          <label className="block">Last Name</label>
+          <input
+            type="text"
+            name="lastName"
+            value={formData.lastName}
+            onChange={handleChange}
+            required
+            className="w-full p-2 border rounded"
+          />
         </div>
-      </div>
+        {/* Add other form fields here */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full p-2 text-white bg-blue-500 rounded hover:bg-blue-600 disabled:bg-gray-400"
+        >
+          {loading ? "Processing..." : "Confirm & Pay"}
+        </button>
+        {error && <p className="text-red-500 mt-2">{error}</p>}
+      </form>
     </div>
   );
 }

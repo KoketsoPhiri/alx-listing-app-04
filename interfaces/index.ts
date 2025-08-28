@@ -31,6 +31,7 @@ export interface Review {
   avatar: string; // URL to avatar image
   rating: number; // e.g., 1-5
   comment: string;
+  reviewerName: string;
   date: string; // ISO date string
 }
 
@@ -47,4 +48,17 @@ export interface PropertyProps {
   reviews: Review[];
   whatWeOffer: string; // For the tabbed description
   aboutHost: string; // For the tabbed description
+}
+
+export interface Property {
+  id: string;
+  title: string;
+  price: number;
+  location: string;
+  imageUrl: string;
+  description: string;
+}
+
+export interface PropertyCardProps {
+  property: Property;
 }
